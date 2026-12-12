@@ -24,14 +24,14 @@
 		"@types/lodash-es": "^4.17.12",
 		"@types/node": "^26.6.6",
 		"@types/sanitize-html": "^2.16.2",
-		"@vitest/browser-playwright": "^5.1.0",
+		"@vitest/browser-playwright": "^5.1.2",
 		"playwright": "^1.65.0",
 		"prettier": "^3.9.10",
 		"prettier-plugin-svelte": "^4.1.1",
 		"svelte-check": "^4.7.8",
 		"typescript": "^6.0.3",
 		"vite": "^8.3.6",
-		"vitest": "^5.1.0",
+		"vitest": "^5.1.2",
 		"vitest-browser-svelte": "^3.1.0"
 	},
 	"dependencies": {
@@ -60,6 +60,9 @@
 		"tailwind-variants": "^3.3.1",
 		"tailwindcss": "^4.3.5",
 		"valibot": "1.5.0"
+	},
+	"overrides": {
+		"postcss-selector-parser": "^6.1.5"
 	},
 	"imports": {
 		"#lib": "./src/lib/index.js",
