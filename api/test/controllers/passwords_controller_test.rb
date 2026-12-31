@@ -37,6 +37,47 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_not user.authenticate('oldpassword123')
   end
 
+  test 'changing the password signs out other sessions' do
+    user = users(:one)
+    user.update!(password: 'oldpassword123')
+    current = user.sessions.create!(
+      auth_token: 'current-token',
+      auth_token_valid_until: 2.months.from_now,
+      last_seen: Time.zone.now
+    )
+    other = user.sessions.create!(
+      auth_token: 'other-token',
+      auth_token_valid_until: 2.months.from_now,
+      last_seen: Time.zone.now
+    )
+
+    put '/password', params: { password: 'newpassword456' },
+                     headers: http_options(current.auth_token)[:headers]
+
+    assert_response :success
+    assert Session.exists?(current.id)
+    assert_not Session.exists?(other.id)
+  end
+
+  test 'resetting the password signs out other sessions' do
+    user = users(:one)
+    user.update!(password: 'oldpassword123')
+    user.sessions.create!(
+      auth_token: 'stale-token',
+      auth_token_valid_until: 2.months.from_now,
+      last_seen: Time.zone.now
+    )
+    previous_ids = user.sessions.pluck(:id)
+    token = user.password_reset_token
+
+    post "/password/reset/#{token}", params: { password: 'newpassword456' },
+                                     headers: { accept: 'application/json; version=2' }
+
+    assert_response :success
+    assert_equal 0, Session.where(id: previous_ids).count
+    assert user.reload.authenticate('newpassword456')
+  end
+
   test 'request reset always returns 202' do
     post '/password/reset', params: { email: 'nobody@test' },
                             headers: { accept: 'application/json; version=2' }
