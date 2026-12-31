@@ -32,6 +32,22 @@ class RecordClassificationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test 'add tag rejects a classification from another user' do
+    other_vehicle = users(:two).vehicles.first
+    other_tag = Classification.create!(
+      name: 'Their Tag',
+      vehicle: other_vehicle,
+      keywords: ['theirs']
+    )
+
+    post vehicle_record_record_classifications_url(@vehicle, @record),
+         params: { classification_id: other_tag.id },
+         headers: http_options(@session.auth_token)[:headers]
+
+    assert_response :not_found
+    assert_not @record.reload.classifications.include?(other_tag)
+  end
+
   test 'remove tag from record' do
     @record.record_classifications.create!(classification: @tag, classifier: 'manual', confidence: 1.0,
                                            auto_tagged: false)
