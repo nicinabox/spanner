@@ -103,4 +103,35 @@ class LoginsControllerTest < ActionDispatch::IntegrationTest
                    headers: { accept: 'application/json; version=2' }
     assert_response :accepted
   end
+
+  test 'magic link ignores an X-Web-URL that is not allowlisted' do
+    user = users(:one)
+
+    with_env('ALLOWED_WEB_URLS' => 'https://preview.test') do
+      assert_emails 1 do
+        post '/login', params: { email: user.email },
+                       headers: { accept: 'application/json; version=2',
+                                  'X-Web-URL' => 'https://evil.test' }
+      end
+    end
+
+    body = ActionMailer::Base.deliveries.last.html_part.body.to_s
+    assert_not_includes body, 'evil.test'
+    assert_includes body, Rails.application.config.x.web_url
+  end
+
+  test 'magic link uses an allowlisted X-Web-URL' do
+    user = users(:one)
+
+    with_env('ALLOWED_WEB_URLS' => 'https://preview.test, https://other.test/') do
+      assert_emails 1 do
+        post '/login', params: { email: user.email },
+                       headers: { accept: 'application/json; version=2',
+                                  'X-Web-URL' => 'https://other.test' }
+      end
+    end
+
+    body = ActionMailer::Base.deliveries.last.html_part.body.to_s
+    assert_includes body, 'https://other.test/login/'
+  end
 end

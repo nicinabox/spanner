@@ -39,7 +39,11 @@ class ApplicationController < ActionController::API
   attr_reader :current_user, :current_session
 
   def web_base_url
-    request.headers['X-Web-URL'].presence || Rails.application.config.x.web_url
+    allowed = ENV.fetch('ALLOWED_WEB_URLS', '').split(',').map { |url| url.strip.chomp('/') }
+    requested = request.headers['X-Web-URL'].to_s.strip.chomp('/')
+    return requested if requested.present? && allowed.include?(requested)
+
+    Rails.application.config.x.web_url
   end
 
   def authenticate

@@ -179,6 +179,7 @@ Variables are declared in [`web-v4/src/env.ts`](web-v4/src/env.ts) using SvelteK
 | `SMTP_USERNAME`            | no       | SMTP username.                                                                                    |
 | `SMTP_PASSWORD`            | no       | SMTP password.                                                                                    |
 | `ALLOWED_HOSTS`            | no       | Comma-separated hosts for `config.hosts` filtering. Optional — Rails allows all hosts by default. |
+| `ALLOWED_WEB_URLS`         | no       | Comma-separated web origins allowed to override the email link domain. Exact match. Empty means emails always use `WEB_URL`. |
 | `ACTIVE_STORAGE_SERVICE`   | no       | Storage backend: `amazon` (S3, default) or `local`.                                               |
 | `S3_BUCKET_NAME`           | no       | S3 bucket for attachments.                                                                        |
 | `S3_REGION`                | no       | S3 region (default: `us-east-1`).                                                                 |
