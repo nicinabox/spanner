@@ -1,7 +1,7 @@
 import type { Cookies } from '@sveltejs/kit';
 import { sealData, unsealData, type SessionOptions } from 'iron-session';
 import { logger } from '#lib/server/logger.ts';
-import { CLIENT_SECRET, USE_SECURE_COOKIE } from '$app/env/private';
+import { CLIENT_SECRET, USE_SECURE_COOKIE, WEB_URL } from '$app/env/private';
 import type { Session } from '#lib/data/session.ts';
 
 export const sessionOptions: SessionOptions = {
@@ -13,7 +13,7 @@ export const sessionOptions: SessionOptions = {
 		if (reason !== 'expired') logger.warn('session cookie rejected', { reason, error });
 	},
 	cookieOptions: {
-		secure: USE_SECURE_COOKIE,
+		secure: USE_SECURE_COOKIE || WEB_URL.startsWith('https://'),
 		httpOnly: true,
 		sameSite: 'lax',
 		maxAge: 7_776_000 - 60, // expire cookie 60s before seal

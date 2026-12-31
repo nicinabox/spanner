@@ -17,6 +17,46 @@ class VehiclesControllerTest < ActionDispatch::IntegrationTest
     }
   end
 
+  test 'import rejects a file larger than the limit' do
+    file = Tempfile.new(['big', '.csv'])
+    file.write("date,cost,mileage,notes\n")
+    file.write("2020-01-01,10,100,#{'x' * 6.megabytes}\n")
+    file.rewind
+
+    assert_no_difference('@vehicle.records.count') do
+      post vehicle_import_url(@vehicle),
+           params: { vehicle: { import_file: Rack::Test::UploadedFile.new(file.path, 'text/csv') } },
+           headers: @headers
+    end
+
+    assert_response :unprocessable_content
+  ensure
+    file.close!
+  end
+
+  test 'exports the vehicle records as csv' do
+    @vehicle.records.create!(date: Date.new(2021, 5, 4), notes: 'Oil change', mileage: 42_000)
+
+    get vehicle_export_url(@vehicle), headers: @headers
+
+    assert_response :success
+    assert_match(%r{text/csv}, response.headers['Content-Type'])
+    assert_includes response.body, 'Oil change'
+  end
+
+  test 'disabling sharing keeps the link but stops returning the token' do
+    @vehicle.update!(preferences: { enable_sharing: true })
+    link = ShareLink.create!(vehicle: @vehicle)
+
+    put vehicle_url(@vehicle),
+        params: { vehicle: { preferences: { enable_sharing: false } } },
+        headers: @headers
+
+    assert_response :success
+    assert_nil JSON.parse(@response.body)['share_token']
+    assert ShareLink.exists?(link.id)
+  end
+
   test 'returns all vehicles' do
     get vehicles_url, headers: @headers
     assert_response :success
@@ -49,16 +89,39 @@ class VehiclesControllerTest < ActionDispatch::IntegrationTest
 
   test 'share a vehicle with sharing enabled' do
     @vehicle.update!(preferences: { enable_sharing: true })
-    get vehicle_share_url(@vehicle), headers: @headers
+    token = ShareLink.create!(vehicle: @vehicle).token
+
+    get "/share/#{token}", headers: @headers
+
     assert_response :success
-    body = JSON.parse(@response.body)
-    assert_equal @vehicle.id, body['id']
+    assert_equal @vehicle.id, JSON.parse(@response.body)['id']
   end
 
   test 'share a vehicle with sharing disabled' do
     @vehicle.update!(preferences: { enable_sharing: false })
-    get vehicle_share_url(@vehicle), headers: @headers
+    token = ShareLink.create!(vehicle: @vehicle).token
+
+    get "/share/#{token}", headers: @headers
+
     assert_response :unauthorized
+  end
+
+  test 'share does not accept a vehicle id' do
+    @vehicle.update!(preferences: { enable_sharing: true })
+    ShareLink.create!(vehicle: @vehicle)
+
+    get "/share/#{@vehicle.id}", headers: @headers
+
+    assert_response :unauthorized
+  end
+
+  test 'enabling sharing returns a share token' do
+    put vehicle_url(@vehicle),
+        params: { vehicle: { preferences: { enable_sharing: true } } },
+        headers: @headers
+
+    assert_response :success
+    assert_not_empty JSON.parse(@response.body)['share_token']
   end
 
   test 'create a vehicle' do

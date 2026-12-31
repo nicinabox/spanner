@@ -13,12 +13,9 @@ module V2
     end
 
     def share
-      vehicle = Vehicle.find(params[:vehicle_id])
+      vehicle = ShareLink.find_by(token: params[:token])&.vehicle
 
-      if vehicle.preferences.enable_sharing
-        records = vehicle.records.all
-        return render json: records
-      end
+      return render json: vehicle.records.all if vehicle&.preferences&.enable_sharing
 
       render_unauthorized
     end

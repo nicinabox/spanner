@@ -6,6 +6,7 @@ class Vehicle < ApplicationRecord
   validates :name, presence: true
 
   belongs_to :user
+  has_one :share_link, dependent: :destroy
   has_many :reminders, dependent: :destroy
   has_many :records, dependent: :destroy
   has_many :service_schedules, dependent: :destroy

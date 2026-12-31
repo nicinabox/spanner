@@ -64,5 +64,13 @@ module ActiveSupport
       @user = User.where({ email: 'user1@test' }).first
       @session = @user.sessions.first
     end
+
+    def with_env(vars)
+      previous = vars.keys.index_with { |key| ENV.fetch(key, nil) }
+      vars.each { |key, value| ENV[key] = value }
+      yield
+    ensure
+      previous.each { |key, value| value.nil? ? ENV.delete(key) : ENV[key] = value }
+    end
   end
 end

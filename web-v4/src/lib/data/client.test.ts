@@ -22,6 +22,7 @@ describe('createAPIRequest', () => {
 		const locals = {
 			authToken: 'tok-123',
 			webUrl: 'http://web.test',
+			clientIp: '192.0.2.10',
 			session: { authToken: 'tok-123' },
 			isMobile: false,
 		};
@@ -32,5 +33,6 @@ describe('createAPIRequest', () => {
 		expect(init).not.toHaveProperty('session');
 		expect(new Headers(init.headers).get('Authorization')).toBe('Token tok-123');
 		expect(new Headers(init.headers).get('X-Web-URL')).toBe('http://web.test');
+		expect(new Headers(init.headers).get('X-Forwarded-For')).toBe('192.0.2.10');
 	});
 });

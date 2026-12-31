@@ -11,7 +11,7 @@ class ApplicationController < ActionController::API
   rescue_from StandardError do |e|
     log_exception(e)
     Sentry.capture_exception(e)
-    respond_with_error(e.message, status: 500)
+    respond_with_error('Internal server error', status: 500)
   end
 
   rescue_from ActiveRecord::RecordNotFound do |e|
@@ -39,7 +39,11 @@ class ApplicationController < ActionController::API
   attr_reader :current_user, :current_session
 
   def web_base_url
-    request.headers['X-Web-URL'].presence || Rails.application.config.x.web_url
+    allowed = ENV.fetch('ALLOWED_WEB_URLS', '').split(',').map { |url| url.strip.chomp('/') }
+    requested = request.headers['X-Web-URL'].to_s.strip.chomp('/')
+    return requested if requested.present? && allowed.include?(requested)
+
+    Rails.application.config.x.web_url
   end
 
   def authenticate
@@ -53,11 +57,13 @@ class ApplicationController < ActionController::API
         .first
 
       if session
-        session.update(
-          ip: remote_ip,
-          last_seen: Time.zone.now,
-          auth_token_valid_until: 2.months.from_now
-        )
+        if session.last_seen.nil? || session.last_seen < 1.minute.ago
+          session.update(
+            ip: remote_ip,
+            last_seen: Time.zone.now,
+            auth_token_valid_until: 2.months.from_now
+          )
+        end
 
         session.user.update(time_zone_offset: time_zone_offset) if time_zone_offset
 

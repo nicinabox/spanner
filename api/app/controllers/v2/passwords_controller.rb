@@ -15,6 +15,7 @@ module V2
       end
 
       current_user.update!(password: params[:password])
+      current_user.sessions.where.not(id: current_session.id).destroy_all
       head :no_content
     end
 
@@ -40,6 +41,7 @@ module V2
 
         user.update!(password: params[:password])
         session = create_session!(user)
+        user.sessions.where.not(id: session.id).destroy_all
         render json: session
       else
         respond_with_error 'Invalid or expired reset token', status: :unauthorized

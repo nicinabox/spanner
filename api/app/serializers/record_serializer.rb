@@ -22,8 +22,8 @@ class RecordSerializer < ActiveModel::Serializer
   private
 
   def attachment_url(attachment)
-    attachment.url(expires_in: 7.days)
+    attachment.url
   rescue ArgumentError
-    rails_blob_url(attachment.blob, expires_in: 7.days, only_path: true)
+    rails_blob_url(attachment.blob, only_path: true)
   end
 end

@@ -9,6 +9,7 @@ declare global {
 			authToken: string | undefined;
 			session: Session | null | undefined;
 			webUrl: string;
+			clientIp: string | undefined;
 			isMobile: boolean;
 		}
 		// interface PageData {}

@@ -1,15 +1,16 @@
 # frozen_string_literal: true
 
-require 'tempfile'
 require 'importer'
 require 'exporter'
 
 module V2
   class VehiclesController < ApplicationController
+    MAX_IMPORT_BYTES = 5.megabytes
+
     skip_before_action :authenticate, only: [:share]
 
     def index
-      render json: vehicles.order(:position)
+      render json: vehicles.includes(:share_link).order(:position)
     end
 
     def show
@@ -17,9 +18,9 @@ module V2
     end
 
     def share
-      vehicle = Vehicle.find(params[:vehicle_id])
+      vehicle = ShareLink.find_by(token: params[:token])&.vehicle
 
-      return render json: vehicle if vehicle.preferences.enable_sharing
+      return render json: vehicle if vehicle&.preferences&.enable_sharing
 
       render_unauthorized
     end
@@ -40,6 +41,7 @@ module V2
     def update
       vehicle = vehicles.find(params[:id])
       vehicle.update!(vehicle_params)
+      vehicle.create_share_link! if vehicle.preferences.enable_sharing && vehicle.share_link.nil?
       render json: vehicle
     end
 
@@ -50,7 +52,14 @@ module V2
 
     def import
       vehicle = vehicles.find(params[:vehicle_id])
-      contents = params[:vehicle][:import_file].read
+      import_file = params[:vehicle][:import_file]
+
+      if import_file.size > MAX_IMPORT_BYTES
+        respond_with_error("import_file exceeds #{MAX_IMPORT_BYTES / 1.megabyte}MB", status: :unprocessable_content)
+        return
+      end
+
+      contents = import_file.read
 
       if params[:vehicle][:fuelly] == 'true'
         Importer.fuelly(vehicle, contents)
@@ -63,11 +72,10 @@ module V2
 
     def export
       vehicle = vehicles.find(params[:vehicle_id])
-      tempfile = Tempfile.new('tmp')
-      Exporter.records(vehicle, tempfile)
+      csv = StringIO.new
+      Exporter.records(vehicle, csv)
 
-      send_file tempfile,
-                filename: "#{vehicle.name}.csv"
+      send_data csv.string, filename: "#{vehicle.name}.csv", type: 'text/csv'
     end
 
     private

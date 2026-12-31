@@ -10,6 +10,7 @@ export interface FetcherConfig {
 export interface RequestContext {
 	authToken?: string;
 	webUrl?: string;
+	clientIp?: string;
 	json?: Record<string, any>;
 	params?: Record<string, string | number | boolean | undefined | null>;
 }

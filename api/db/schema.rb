@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_09_053033) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_000200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -51,20 +51,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_09_053033) do
     t.bigint "vehicle_id", null: false
     t.index ["vehicle_id", "name"], name: "index_classifications_on_vehicle_id_and_name", unique: true, where: "(vehicle_id IS NOT NULL)"
     t.index ["vehicle_id"], name: "index_classifications_on_vehicle_id"
-  end
-
-  create_table "queue_classic_jobs", force: :cascade do |t|
-    t.json "args", null: false
-    t.timestamptz "created_at", default: -> { "now()" }
-    t.timestamptz "locked_at"
-    t.integer "locked_by"
-    t.text "method", null: false
-    t.text "q_name", null: false
-    t.timestamptz "scheduled_at", default: -> { "now()" }
-    t.index ["q_name", "id"], name: "idx_qc_on_name_only_unlocked", where: "(locked_at IS NULL)"
-    t.index ["scheduled_at", "id"], name: "idx_qc_on_scheduled_at_only_unlocked", where: "(locked_at IS NULL)"
-    t.check_constraint "length(method) > 0", name: "queue_classic_jobs_method_check"
-    t.check_constraint "length(q_name) > 0", name: "queue_classic_jobs_q_name_check"
   end
 
   create_table "record_classifications", force: :cascade do |t|
@@ -136,6 +122,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_09_053033) do
     t.datetime "updated_at", precision: nil, null: false
     t.string "user_agent"
     t.integer "user_id"
+    t.index ["auth_token"], name: "index_sessions_on_auth_token"
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
@@ -291,6 +278,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_09_053033) do
     t.datetime "updated_at", precision: nil, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["email_confirmation_token"], name: "index_users_on_email_confirmation_token"
+    t.index ["login_token"], name: "index_users_on_login_token"
   end
 
   create_table "vehicle_shares", force: :cascade do |t|

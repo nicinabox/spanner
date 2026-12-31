@@ -13,7 +13,7 @@ module V2
     end
 
     def create
-      email = params[:email].strip.downcase
+      email = params[:email].to_s.strip.downcase
       user = User.unscoped.find_by(email: email)
 
       user.restore! if user&.deleted?

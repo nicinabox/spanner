@@ -9,6 +9,12 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert User.last.login_token_valid_until > Time.zone.now
   end
 
+  test 'request new session without an email is rejected' do
+    post sessions_url, params: {}, headers: http_options[:headers]
+
+    assert_response :unprocessable_content
+  end
+
   test 'login' do
     login_token = SecureRandom.urlsafe_base64
     User.create({

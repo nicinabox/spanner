@@ -5,7 +5,7 @@ module V2
     before_action :set_record
 
     def create
-      classification = Classification.find(params[:classification_id])
+      classification = @record.vehicle.classifications.find(params[:classification_id])
       @record.record_classifications.find_or_create_by!(
         classification: classification,
         classifier: 'manual',
@@ -16,7 +16,7 @@ module V2
     end
 
     def destroy
-      classification = Classification.find(params[:id])
+      classification = @record.vehicle.classifications.find(params[:id])
       rc = @record.record_classifications.find_by!(classification: classification)
       rc.destroy!
       head :no_content

@@ -2,14 +2,12 @@
 # check=skip=SecretsUsedInArgOrEnv
 FROM oven/bun:1.4.5-slim AS build
 
-# SvelteKit validates env vars at build time via defineEnvVars. ARG values
-# are scoped to this build stage; ENV values persist into the final image.
-# Railway exposes service variables to Dockerfile builds via matching ARG names.
+# SvelteKit validates env vars at build time via defineEnvVars, so a value has
+# to exist. Only API_URL matters then; the cookie secret is set at runtime.
 ARG API_URL
-ARG CLIENT_SECRET
 
 ENV API_URL=$API_URL
-ENV CLIENT_SECRET=$CLIENT_SECRET
+ENV CLIENT_SECRET="unused-at-build-time"
 
 WORKDIR /app
 

@@ -182,8 +182,41 @@ class User < ApplicationRecord
   end
 
   validate :password_length_if_set
+  validate :webhook_url_reachable_from_outside
+
+  PRIVATE_HOST = /\A(localhost|(?:[\w-]+\.)*internal|(?:[\w-]+\.)*local)\z/i
+  PRIVATE_RANGES = %w[
+    10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16 127.0.0.0/8
+    0.0.0.0/8 fc00::/7 fe80::/10 ::1/128
+  ].map { |range| IPAddr.new(range) }.freeze
 
   private
+
+  def webhook_url_reachable_from_outside
+    url = preferences.webhook_url
+    return if url.blank?
+    return if public_http_url?(url)
+
+    errors.add(:preferences, 'webhook_url is not a public http(s) url')
+  end
+
+  def public_http_url?(url)
+    uri = URI.parse(url)
+    host = uri.host
+    return false unless %w[http https].include?(uri.scheme) && host&.include?('.')
+    return false if PRIVATE_HOST.match?(host)
+
+    !private_address?(host)
+  rescue URI::InvalidURIError
+    false
+  end
+
+  def private_address?(host)
+    address = IPAddr.new(host)
+    PRIVATE_RANGES.any? { |range| range.include?(address) }
+  rescue IPAddr::Error
+    false
+  end
 
   def password_length_if_set
     return unless password_digest_changed?

@@ -45,6 +45,12 @@ web_url="${web_url:-http://localhost:3000}"
 set_env "WEB_URL" "$web_url"
 set_env "API_URL" "http://api:3001"
 
+if [[ "$web_url" == https://* ]]; then
+  set_env "USE_SECURE_COOKIE" "true"
+else
+  set_env "USE_SECURE_COOKIE" "false"
+fi
+
 # Admin account
 echo ""
 read -r -p "Admin email: " admin_email
