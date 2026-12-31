@@ -34,7 +34,7 @@ class HourlyJob < ApplicationJob
   private
 
   def dispatch_manual_reminders(user, date)
-    reminders = user.reminders.where(reminder_date: date.all_day)
+    reminders = user.reminders.where(reminder_date: date.all_day).includes(:vehicle)
     Rails.logger.info do
       "[HourlyJob] dispatch_manual_reminders(user=#{user.id}, date=#{date}): " \
         "found #{reminders.size} raw reminders"

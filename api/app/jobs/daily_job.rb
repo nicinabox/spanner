@@ -42,7 +42,7 @@ class DailyJob < ApplicationJob
     schedules = ServiceSchedule.where(
       next_due_date: 1.day.from_now.to_date..2.weeks.from_now.to_date,
       enabled: true
-    ).includes(:vehicle, :classification)
+    ).includes(:classification, vehicle: :user)
 
     by_user = schedules.group_by { |s| s.vehicle.user }
 
@@ -60,7 +60,7 @@ class DailyJob < ApplicationJob
   private
 
   def reminders_on(date)
-    reminders = Reminder.where(reminder_date: date.all_day)
+    reminders = Reminder.where(reminder_date: date.all_day).includes(vehicle: :user)
     Rails.logger.info do
       "[DailyJob] reminders_on(#{date}): found #{reminders.size} raw reminders"
     end
