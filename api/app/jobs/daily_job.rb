@@ -49,7 +49,10 @@ class DailyJob < ApplicationJob
     by_user.each do |user, user_schedules|
       next unless user.reminder_eligible?
 
-      NotificationDispatcher.new.dispatch(:schedule_due_upcoming, user: user, schedules: user_schedules)
+      wanted = user_schedules.select { |s| s.vehicle.preferences.send_reminder_emails }
+      next if wanted.empty?
+
+      NotificationDispatcher.new.dispatch(:schedule_due_upcoming, user: user, schedules: wanted)
     end
   end
 

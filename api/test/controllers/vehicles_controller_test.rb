@@ -44,6 +44,19 @@ class VehiclesControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'Oil change'
   end
 
+  test 'disabling sharing keeps the link but stops returning the token' do
+    @vehicle.update!(preferences: { enable_sharing: true })
+    link = ShareLink.create!(vehicle: @vehicle)
+
+    put vehicle_url(@vehicle),
+        params: { vehicle: { preferences: { enable_sharing: false } } },
+        headers: @headers
+
+    assert_response :success
+    assert_nil JSON.parse(@response.body)['share_token']
+    assert ShareLink.exists?(link.id)
+  end
+
   test 'returns all vehicles' do
     get vehicles_url, headers: @headers
     assert_response :success

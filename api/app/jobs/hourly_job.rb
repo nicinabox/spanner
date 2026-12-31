@@ -63,6 +63,7 @@ class HourlyJob < ApplicationJob
       .where(vehicles: { user_id: user.id })
       .where(next_due_date: date.all_day, enabled: true)
       .includes(:vehicle, :classification)
+      .select { |schedule| schedule.vehicle.preferences.send_reminder_emails }
     return if schedules.empty?
 
     NotificationDispatcher.new.dispatch(:schedule_due_today, user: user, schedules: schedules)

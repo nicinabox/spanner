@@ -56,4 +56,17 @@ class DailyJobTest < ActiveJob::TestCase
     assert_not_includes body, due_today.classification.name,
                         'expected upcoming email NOT to include schedule due today'
   end
+
+  test 'upcoming_schedules respects the vehicle reminder email preference' do
+    @vehicle.update!(preferences: { send_reminder_emails: false })
+    @vehicle.service_schedules.create!(
+      classification: @classification_a,
+      distance_interval: 5000,
+      next_due_date: 1.day.from_now.to_date
+    )
+
+    assert_emails 0 do
+      DailyJob.new.upcoming_schedules
+    end
+  end
 end

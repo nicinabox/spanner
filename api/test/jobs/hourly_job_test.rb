@@ -47,6 +47,25 @@ class HourlyJobTest < ActiveJob::TestCase
     end
   end
 
+  test 'skips due schedules when the vehicle has reminder emails off' do
+    travel_to Time.utc(2026, 6, 19, 2, 0, 0) do
+      vehicle = @user.vehicles.first
+      vehicle.update!(preferences: { send_reminder_emails: false })
+      classification = Classification.create!(name: 'Oil Change', vehicle: vehicle, keywords: ['oil'])
+      vehicle.service_schedules.create!(
+        classification: classification,
+        distance_interval: 5000,
+        next_due_date: Time.zone.today
+      )
+      @user.sessions.first.update!(last_seen: 1.day.ago)
+      @user.update!(last_reminder_sent_at: nil)
+
+      assert_emails 0 do
+        HourlyJob.new.today_reminders_in_timezone
+      end
+    end
+  end
+
   test 'respects reminder backoff for today reminders' do
     travel_to Time.utc(2026, 6, 19, 2, 0, 0) do
       @user.reminders.first.update!(date: Time.zone.today, reminder_type: 'date')
