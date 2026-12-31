@@ -44,7 +44,7 @@ export function fakeEvent(
 		params?: Record<string, string>;
 		url?: string;
 		locals?: App.Locals;
-		cookies?: { set?: ReturnType<typeof vi.fn> };
+		cookies?: { set?: ReturnType<typeof vi.fn>; delete?: ReturnType<typeof vi.fn> };
 	},
 ) {
 	return {
@@ -54,6 +54,7 @@ export function fakeEvent(
 		url: new URL(overrides?.url ?? 'http://test.com'),
 		cookies: {
 			set: overrides?.cookies?.set ?? vi.fn(),
+			delete: overrides?.cookies?.delete ?? vi.fn(),
 		},
 	} as never;
 }
