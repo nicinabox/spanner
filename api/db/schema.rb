@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_09_053033) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -136,6 +136,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_09_053033) do
     t.datetime "updated_at", precision: nil, null: false
     t.string "user_agent"
     t.integer "user_id"
+    t.index ["auth_token"], name: "index_sessions_on_auth_token"
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
@@ -291,6 +292,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_09_053033) do
     t.datetime "updated_at", precision: nil, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["email_confirmation_token"], name: "index_users_on_email_confirmation_token"
+    t.index ["login_token"], name: "index_users_on_login_token"
   end
 
   create_table "vehicle_shares", force: :cascade do |t|
