@@ -11,7 +11,7 @@ class ApplicationController < ActionController::API
   rescue_from StandardError do |e|
     log_exception(e)
     Sentry.capture_exception(e)
-    respond_with_error(e.message, status: 500)
+    respond_with_error('Internal server error', status: 500)
   end
 
   rescue_from ActiveRecord::RecordNotFound do |e|
