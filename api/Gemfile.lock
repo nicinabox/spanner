@@ -249,8 +249,6 @@ GEM
     public_suffix (7.1.0)
     puma (8.1.2)
       nio4r (~> 2.0)
-    queue_classic (4.0.0)
-      pg (>= 1.1, < 2.0)
     raabro (1.5.0)
     racc (1.8.1)
     rack (3.2.9)
@@ -332,8 +330,6 @@ GEM
       rubocop (>= 1.89.0, < 2.0)
       rubocop-ast (>= 1.44.0, < 2.0)
     ruby-progressbar (1.13.0)
-    rufus-scheduler (3.9.2)
-      fugit (~> 1.1, >= 1.11.1)
     schema2type (0.4.0)
       activesupport
     securerandom (0.4.1)
@@ -416,12 +412,10 @@ DEPENDENCIES
   postmark-rails
   premailer-rails
   puma
-  queue_classic (>= 4.0.0)
   rack-attack (~> 6.6)
   rails (~> 8.0)
   rubocop (~> 1.86)
   rubocop-rails
-  rufus-scheduler (~> 3.9)
   schema2type
   sentry-rails (~> 7.2)
   sentry-ruby (~> 7.2)
