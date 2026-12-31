@@ -52,7 +52,7 @@ services:
       CLIENT_SECRET: ${CLIENT_SECRET}
       API_URL: http://api:3001
       WEB_URL: ${WEB_URL}
-      USE_SECURE_COOKIE: "false"
+      USE_SECURE_COOKIE: ${USE_SECURE_COOKIE:-false}
       PUBLIC_EMAIL_ENABLED: ${PUBLIC_EMAIL_ENABLED}
       ORIGIN: ${WEB_URL}
     ports:
