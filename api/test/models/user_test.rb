@@ -3,6 +3,39 @@
 require 'test_helper'
 
 class UserTest < ActiveSupport::TestCase
+  test 'accepts a public https webhook url' do
+    user = users(:one)
+    user.preferences = { webhook_url: 'https://hooks.example.com/services/abc' }
+
+    assert user.valid?
+  end
+
+  test 'rejects a webhook url that is not http' do
+    user = users(:one)
+    user.preferences = { webhook_url: 'ftp://example.com/hook' }
+
+    assert_not user.valid?
+    assert user.errors[:preferences].any?
+  end
+
+  test 'rejects a webhook url pointing inside the network' do
+    user = users(:one)
+
+    %w[
+      http://127.0.0.1/hook
+      http://localhost:3000/hook
+      http://169.254.169.254/latest/meta-data
+      http://10.0.0.5/hook
+      http://192.168.1.4/hook
+      http://172.16.0.5/hook
+      http://db:5432/hook
+      http://api.internal/hook
+    ].each do |url|
+      user.preferences = { webhook_url: url }
+      assert_not user.valid?, "expected #{url} to be rejected"
+    end
+  end
+
   test 'active user is reminder eligible' do
     user = users(:one)
     user.sessions.first.update!(last_seen: 1.day.ago)
