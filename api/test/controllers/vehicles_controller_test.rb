@@ -17,6 +17,23 @@ class VehiclesControllerTest < ActionDispatch::IntegrationTest
     }
   end
 
+  test 'import rejects a file larger than the limit' do
+    file = Tempfile.new(['big', '.csv'])
+    file.write("date,cost,mileage,notes\n")
+    file.write("2020-01-01,10,100,#{'x' * 6.megabytes}\n")
+    file.rewind
+
+    assert_no_difference('@vehicle.records.count') do
+      post vehicle_import_url(@vehicle),
+           params: { vehicle: { import_file: Rack::Test::UploadedFile.new(file.path, 'text/csv') } },
+           headers: @headers
+    end
+
+    assert_response :unprocessable_content
+  ensure
+    file.close!
+  end
+
   test 'returns all vehicles' do
     get vehicles_url, headers: @headers
     assert_response :success

@@ -6,6 +6,8 @@ require 'exporter'
 
 module V2
   class VehiclesController < ApplicationController
+    MAX_IMPORT_BYTES = 5.megabytes
+
     skip_before_action :authenticate, only: [:share]
 
     def index
@@ -50,7 +52,14 @@ module V2
 
     def import
       vehicle = vehicles.find(params[:vehicle_id])
-      contents = params[:vehicle][:import_file].read
+      import_file = params[:vehicle][:import_file]
+
+      if import_file.size > MAX_IMPORT_BYTES
+        respond_with_error("import_file exceeds #{MAX_IMPORT_BYTES / 1.megabyte}MB", status: :unprocessable_content)
+        return
+      end
+
+      contents = import_file.read
 
       if params[:vehicle][:fuelly] == 'true'
         Importer.fuelly(vehicle, contents)
