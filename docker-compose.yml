@@ -39,8 +39,6 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
     volumes:
       - ./.env:/app/.env
-    ports:
-      - "3001:3001"
 
   web:
     build:

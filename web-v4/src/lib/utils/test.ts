@@ -31,6 +31,7 @@ export function formDataFrom(obj: Record<string, string>): FormData {
 export const fakeLocals = {
 	authToken: 'test-token',
 	webUrl: 'http://test.com',
+	clientIp: '192.0.2.10',
 } as App.Locals;
 
 /**

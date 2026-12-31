@@ -14,10 +14,14 @@ interface Locals {
 	session?: { authToken?: string } | undefined;
 	webUrl?: string;
 	authToken?: string;
+	clientIp?: string;
 	isMobile?: boolean;
 }
 
-const makeEvent = (userAgent: string | null = 'Mozilla/5.0'): RequestEvent => {
+export const makeEvent = (
+	userAgent: string | null = 'Mozilla/5.0',
+	clientAddress: string | null = '192.0.2.10',
+): RequestEvent => {
 	const headers: Record<string, string> = {};
 	if (userAgent) headers['user-agent'] = userAgent;
 	const locals: Locals = {};
@@ -25,6 +29,10 @@ const makeEvent = (userAgent: string | null = 'Mozilla/5.0'): RequestEvent => {
 		request: new Request('http://localhost.example/path', { headers }),
 		url: new URL('http://localhost.example/path'),
 		locals,
+		getClientAddress: () => {
+			if (clientAddress === null) throw new Error('no address');
+			return clientAddress;
+		},
 	} as unknown as RequestEvent;
 };
 
@@ -42,6 +50,29 @@ describe('createPopulateLocals', () => {
 		await handle({ event: makeEvent(), resolve: resolve as never } as Parameters<typeof handle>[0]);
 		const event = resolve.mock.calls[0]![0] as RequestEvent;
 		expect(event.locals.webUrl).toBe('http://localhost.example');
+	});
+
+	it('populates clientIp from the client address', async () => {
+		const handle = createPopulateLocals();
+		const next = new Response('ok');
+		const resolve = vi.fn().mockResolvedValue(next);
+
+		await handle({ event: makeEvent(), resolve: resolve as never } as Parameters<typeof handle>[0]);
+		const event = resolve.mock.calls[0]![0] as RequestEvent;
+		expect(event.locals.clientIp).toBe('192.0.2.10');
+	});
+
+	it('leaves clientIp undefined when no address is available', async () => {
+		const handle = createPopulateLocals();
+		const next = new Response('ok');
+		const resolve = vi.fn().mockResolvedValue(next);
+
+		await handle({
+			event: makeEvent('Mozilla/5.0', null),
+			resolve: resolve as never,
+		} as Parameters<typeof handle>[0]);
+		const event = resolve.mock.calls[0]![0] as RequestEvent;
+		expect(event.locals.clientIp).toBeUndefined();
 	});
 
 	it('populates authToken from session if set', async () => {

@@ -55,6 +55,7 @@ export function createAPIRequest(initialConfig: FetcherConfig) {
 		const {
 			authToken,
 			webUrl,
+			clientIp,
 			params,
 			session: _session,
 			...init
@@ -84,6 +85,10 @@ export function createAPIRequest(initialConfig: FetcherConfig) {
 
 		if (webUrl) {
 			headers.set('X-Web-URL', webUrl);
+		}
+
+		if (clientIp) {
+			headers.set('X-Forwarded-For', clientIp);
 		}
 
 		if (options.json) {
