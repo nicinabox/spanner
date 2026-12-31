@@ -174,6 +174,7 @@ Variables are declared in [`web-v4/src/env.ts`](web-v4/src/env.ts) using SvelteK
 | `WEB_URL`                  | yes      | Frontend URL for email links, e.g. `http://localhost:5173`.                                       |
 | `FROM_EMAIL`               | no       | Mailer from address (default: `noreply@localhost`).                                               |
 | `POSTMARK_API_KEY`         | no       | Postmark for outbound email.                                                                      |
+| `POSTMARK_WEBHOOK_TOKEN`   | no       | Password for the Postmark webhook. The endpoint returns 401 until this is set.                    |
 | `SMTP_HOST`                | no       | SMTP fallback for outbound email.                                                                 |
 | `SMTP_PORT`                | no       | SMTP port (default: 587).                                                                         |
 | `SMTP_USERNAME`            | no       | SMTP username.                                                                                    |
