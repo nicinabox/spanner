@@ -18,6 +18,24 @@ class RecordsControllerTest < ActionDispatch::IntegrationTest
     )
   end
 
+  test 'shared records for a vehicle with sharing enabled' do
+    @vehicle.update!(preferences: { enable_sharing: true })
+    token = ShareLink.create!(vehicle: @vehicle).token
+
+    get "/share/#{token}/records", headers: http_options(@session.auth_token)[:headers]
+
+    assert_response :success
+  end
+
+  test 'shared records reject a vehicle id' do
+    @vehicle.update!(preferences: { enable_sharing: true })
+    ShareLink.create!(vehicle: @vehicle)
+
+    get "/share/#{@vehicle.id}/records", headers: http_options(@session.auth_token)[:headers]
+
+    assert_response :unauthorized
+  end
+
   test 'returns all records for vehicle' do
     get vehicle_records_url(@vehicle), headers: http_options(@session.auth_token)[:headers]
     assert response_body.size == @vehicle.records.count

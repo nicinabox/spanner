@@ -43,8 +43,9 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength
   end
 
   scope module: :v2, constraints: ApiConstraint.new(version: 2) do
+    get 'share/:token', to: 'vehicles#share'
+    get 'share/:token/records', to: 'records#share'
     resources :classifications, only: %i[index update destroy]
-
     resources :vehicles do
       resources :classifications, only: %i[index create]
       resources :service_schedules do
@@ -55,9 +56,6 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength
 
       get 'reminders/estimate_date', to: 'reminders#estimate_date'
       resources :reminders
-
-      get :share
-      get 'records/share', to: 'records#share'
 
       resources :records do
         delete 'attachments/:signed_id', to: 'records#destroy_attachment', as: :attachment

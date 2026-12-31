@@ -13,7 +13,7 @@
 
 	let { vehicle, open = $bindable(false), onOpenChange }: Props = $props();
 
-	let shareUrl = $derived(`${page.url.origin}/share/vehicles/${vehicle.id}`);
+	let shareUrl = $derived(`${page.url.origin}/share/${vehicle.shareToken}`);
 </script>
 
 <Dialog bind:open title="Share">

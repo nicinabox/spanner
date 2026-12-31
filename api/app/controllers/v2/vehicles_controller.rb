@@ -10,7 +10,7 @@ module V2
     skip_before_action :authenticate, only: [:share]
 
     def index
-      render json: vehicles.order(:position)
+      render json: vehicles.includes(:share_link).order(:position)
     end
 
     def show
@@ -18,9 +18,9 @@ module V2
     end
 
     def share
-      vehicle = Vehicle.find(params[:vehicle_id])
+      vehicle = ShareLink.find_by(token: params[:token])&.vehicle
 
-      return render json: vehicle if vehicle.preferences.enable_sharing
+      return render json: vehicle if vehicle&.preferences&.enable_sharing
 
       render_unauthorized
     end
@@ -41,6 +41,7 @@ module V2
     def update
       vehicle = vehicles.find(params[:id])
       vehicle.update!(vehicle_params)
+      vehicle.create_share_link! if vehicle.preferences.enable_sharing && vehicle.share_link.nil?
       render json: vehicle
     end
 

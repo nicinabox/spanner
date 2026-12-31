@@ -89,16 +89,39 @@ class VehiclesControllerTest < ActionDispatch::IntegrationTest
 
   test 'share a vehicle with sharing enabled' do
     @vehicle.update!(preferences: { enable_sharing: true })
-    get vehicle_share_url(@vehicle), headers: @headers
+    token = ShareLink.create!(vehicle: @vehicle).token
+
+    get "/share/#{token}", headers: @headers
+
     assert_response :success
-    body = JSON.parse(@response.body)
-    assert_equal @vehicle.id, body['id']
+    assert_equal @vehicle.id, JSON.parse(@response.body)['id']
   end
 
   test 'share a vehicle with sharing disabled' do
     @vehicle.update!(preferences: { enable_sharing: false })
-    get vehicle_share_url(@vehicle), headers: @headers
+    token = ShareLink.create!(vehicle: @vehicle).token
+
+    get "/share/#{token}", headers: @headers
+
     assert_response :unauthorized
+  end
+
+  test 'share does not accept a vehicle id' do
+    @vehicle.update!(preferences: { enable_sharing: true })
+    ShareLink.create!(vehicle: @vehicle)
+
+    get "/share/#{@vehicle.id}", headers: @headers
+
+    assert_response :unauthorized
+  end
+
+  test 'enabling sharing returns a share token' do
+    put vehicle_url(@vehicle),
+        params: { vehicle: { preferences: { enable_sharing: true } } },
+        headers: @headers
+
+    assert_response :success
+    assert_not_empty JSON.parse(@response.body)['share_token']
   end
 
   test 'create a vehicle' do

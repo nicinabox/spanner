@@ -17,11 +17,11 @@ describe('trackingUrl', () => {
 			'/reset-password/[token]',
 		);
 		expect(trackingUrl('/preferences/[token]', '/preferences/abc')).toBe('/preferences/[token]');
+		expect(trackingUrl('/share/[token]', '/share/abc123')).toBe('/share/[token]');
 	});
 
 	it('passes through public routes with their real pathname', () => {
 		expect(trackingUrl('/docs/[...slug]', '/docs/foo/bar')).toBe('/docs/foo/bar');
-		expect(trackingUrl('/share/vehicles/[id]', '/share/vehicles/42')).toBe('/share/vehicles/42');
 		expect(trackingUrl('/', '/')).toBe('/');
 	});
 

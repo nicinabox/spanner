@@ -35,6 +35,7 @@ export interface Vehicle {
 	squishVin: string | null;
 	color: string | null;
 	preferences: VehiclePreferences;
+	shareToken?: string | null;
 	reminders: Reminder[];
 	serviceSchedules: ServiceSchedule[];
 }
