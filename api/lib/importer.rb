@@ -14,7 +14,7 @@ class Importer
       vehicle.service_schedules
         .where(last_completed_record_id: record_ids)
         .update_all(last_completed_record_id: nil)
-      ActiveStorage::Attachment.where(record_id: record_ids, record_type: 'Record').delete_all
+      ActiveStorage::Attachment.where(record_id: record_ids, record_type: 'Record').find_each(&:purge)
 
       vehicle.records.where(id: record_ids).delete_all
       vehicle.records.create!(rows.map(&:to_h))
@@ -39,7 +39,7 @@ class Importer
       vehicle.service_schedules
         .where(last_completed_record_id: record_ids)
         .update_all(last_completed_record_id: nil)
-      ActiveStorage::Attachment.where(record_id: record_ids, record_type: 'Record').delete_all
+      ActiveStorage::Attachment.where(record_id: record_ids, record_type: 'Record').find_each(&:purge)
 
       vehicle.records.where(id: record_ids).delete_all
       vehicle.records.create!(rows)
