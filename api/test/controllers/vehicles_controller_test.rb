@@ -34,6 +34,16 @@ class VehiclesControllerTest < ActionDispatch::IntegrationTest
     file.close!
   end
 
+  test 'exports the vehicle records as csv' do
+    @vehicle.records.create!(date: Date.new(2021, 5, 4), notes: 'Oil change', mileage: 42_000)
+
+    get vehicle_export_url(@vehicle), headers: @headers
+
+    assert_response :success
+    assert_match(%r{text/csv}, response.headers['Content-Type'])
+    assert_includes response.body, 'Oil change'
+  end
+
   test 'returns all vehicles' do
     get vehicles_url, headers: @headers
     assert_response :success

@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require 'tempfile'
 require 'importer'
 require 'exporter'
 
@@ -72,11 +71,10 @@ module V2
 
     def export
       vehicle = vehicles.find(params[:vehicle_id])
-      tempfile = Tempfile.new('tmp')
-      Exporter.records(vehicle, tempfile)
+      csv = StringIO.new
+      Exporter.records(vehicle, csv)
 
-      send_file tempfile,
-                filename: "#{vehicle.name}.csv"
+      send_data csv.string, filename: "#{vehicle.name}.csv", type: 'text/csv'
     end
 
     private
