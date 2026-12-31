@@ -4,7 +4,7 @@ import { fulfilled } from '#lib/utils/async.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
-	const [vehicle, history] = await fulfilled([
+	const [vehicle, history = []] = await fulfilled([
 		getSharedVehicle(params.token),
 		getSharedVehicleHistory(params.token),
 	]);
@@ -13,5 +13,5 @@ export const load: PageServerLoad = async ({ params }) => {
 		error(404, 'Vehicle not found');
 	}
 
-	return { vehicle, history: history ?? [] };
+	return { vehicle, history };
 };
