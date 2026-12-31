@@ -9,3 +9,13 @@ export async function safeAsync<T, E extends Error = Error>(
 		return [null, error as E];
 	}
 }
+
+export async function fulfilled<T extends readonly Promise<unknown>[]>(
+	promises: [...T],
+): Promise<{ [K in keyof T]: Awaited<T[K]> | null }> {
+	const results = await Promise.allSettled(promises);
+
+	return results.map((result) => (result.status === 'fulfilled' ? result.value : null)) as {
+		[K in keyof T]: Awaited<T[K]> | null;
+	};
+}
