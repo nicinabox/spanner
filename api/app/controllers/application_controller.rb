@@ -57,11 +57,13 @@ class ApplicationController < ActionController::API
         .first
 
       if session
-        session.update(
-          ip: remote_ip,
-          last_seen: Time.zone.now,
-          auth_token_valid_until: 2.months.from_now
-        )
+        if session.last_seen.nil? || session.last_seen < 1.minute.ago
+          session.update(
+            ip: remote_ip,
+            last_seen: Time.zone.now,
+            auth_token_valid_until: 2.months.from_now
+          )
+        end
 
         session.user.update(time_zone_offset: time_zone_offset) if time_zone_offset
 
