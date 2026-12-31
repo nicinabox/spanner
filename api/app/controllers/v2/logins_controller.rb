@@ -4,6 +4,10 @@ module V2
   class LoginsController < ApplicationController
     include SessionCreation
 
+    # Compared against when the account or its password is unknown, so the
+    # response time does not show which emails exist.
+    UNKNOWN_ACCOUNT_DIGEST = BCrypt::Password.create(SecureRandom.hex(32)).to_s
+
     skip_before_action :authenticate, only: %i[create]
 
     def create
@@ -39,15 +43,10 @@ module V2
     private
 
     def password_authenticated?(user, password)
-      # Always consume bcrypt time to prevent timing-based enumeration,
-      # even when no password is provided.
-      dummy_hash = BCrypt::Password.create(SecureRandom.hex)
-      stored_hash = user&.password_digest || dummy_hash
-      bcrypt = BCrypt::Password.new(stored_hash)
+      digest = user&.password_digest.presence || UNKNOWN_ACCOUNT_DIGEST
+      matched = BCrypt::Password.new(digest).is_password?(password.to_s)
 
-      return false unless user&.password_enabled? && password.present?
-
-      bcrypt.is_password?(password)
+      matched && user&.password_enabled? && password.present?
     end
 
     def send_magic_link(user)
